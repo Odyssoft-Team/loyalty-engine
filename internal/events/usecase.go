@@ -13,12 +13,6 @@ func NewService(repo Repository) *Service {
 	return &Service{repo: repo}
 }
 
-type CreateEventInput struct {
-	TenantID  string `json:"tenantId"`
-	UserID    string `json:"userId"`
-	ActionKey string `json:"actionKey"`
-}
-
 func (s *Service) ListEvents() []Event {
 	return s.repo.List()
 }

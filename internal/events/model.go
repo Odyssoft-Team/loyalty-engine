@@ -9,3 +9,9 @@ type Event struct {
 	ActionKey string    `json:"actionKey"`
 	CreatedAt time.Time `json:"createdAt"`
 }
+
+type CreateEventInput struct {
+	TenantID  string `json:"tenantId"`
+	UserID    string `json:"userId"`
+	ActionKey string `json:"actionKey"`
+}
