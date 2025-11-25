@@ -1,27 +1,43 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"net/http"
-	"os"
 
+	"github.com/Odyssoft-Team/loyalty-engine/internal/common"
 	"github.com/Odyssoft-Team/loyalty-engine/internal/events"
 	"github.com/Odyssoft-Team/loyalty-engine/internal/points"
 	"github.com/Odyssoft-Team/loyalty-engine/internal/tenants"
 )
 
 func main() {
+	cfg := common.LoadConfig()
+
 	mux := http.NewServeMux()
 
-	tenants.RegisterRoutes(mux)
-	events.RegisterRoutes(mux)
-	points.RegisterRoutes(mux)
+	// Tenants
+	tenantRepo := tenants.NewInMemoryRepository()
+	tenantSvc := tenants.NewService(tenantRepo)
+	tenants.RegisterRoutes(mux, tenantSvc)
 
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "8080"
-	}
+	// Events
+	eventRepo := events.NewInMemoryRepository()
+	eventSvc := events.NewService(eventRepo)
+	events.RegisterRoutes(mux, eventSvc)
 
-	log.Printf("loyalty-engine API running on :%s", port)
-	log.Fatal(http.ListenAndServe(":"+port, mux))
+	// Points
+	balanceRepo := points.NewInMemoryRepository()
+	balanceSvc := points.NewService(balanceRepo)
+	points.RegisterRoutes(mux, balanceSvc)
+
+	// Health
+	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("ok"))
+	})
+
+	addr := ":" + cfg.Port
+	fmt.Println("loyalty-engine API running on " + addr)
+	log.Fatal(http.ListenAndServe(addr, mux))
 }
